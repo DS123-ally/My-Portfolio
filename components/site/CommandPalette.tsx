@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { site } from '@/lib/site'
 
 type Item = { label: string; hint: string; run: () => void }
@@ -16,28 +17,62 @@ export function CommandPalette({
   onClose: () => void
   onToggleTheme: () => void
 }) {
+  if (!open) return null
+  return <CommandPaletteDialog theme={theme} onClose={onClose} onToggleTheme={onToggleTheme} />
+}
+
+function CommandPaletteDialog({
+  theme,
+  onClose,
+  onToggleTheme,
+}: {
+  theme: 'dark' | 'light'
+  onClose: () => void
+  onToggleTheme: () => void
+}) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
+  const router = useRouter()
+  const pathname = usePathname()
 
   const items = useMemo<Item[]>(() => {
     const jumps: Item[] = [
       ['About', '#about'],
       ['Projects', '#projects'],
-      ['Blog', '#blog'],
       ['Tech stack', '#skills'],
       ['Experience', '#experience'],
       ['GitHub', '#github'],
       ['Contact', '#contact'],
-    ].map(([label, href]) => ({
+    ].map(([label, hash]) => ({
       label,
       hint: 'Jump',
       run: () => {
-        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+        if (pathname === '/') {
+          document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
+        } else {
+          router.push(`/${hash}`)
+        }
         onClose()
       },
     }))
 
     return [
+      {
+        label: 'Home',
+        hint: 'Page',
+        run: () => {
+          router.push('/')
+          onClose()
+        },
+      },
+      {
+        label: 'Blog',
+        hint: 'Page',
+        run: () => {
+          router.push('/blog')
+          onClose()
+        },
+      },
       ...jumps,
       { label: 'GitHub profile', hint: 'Open', run: () => { window.open(site.socials.github, '_blank', 'noopener'); onClose() } },
       { label: 'LinkedIn', hint: 'Open', run: () => { window.open(site.socials.linkedin, '_blank', 'noopener'); onClose() } },
@@ -52,22 +87,9 @@ export function CommandPalette({
         },
       },
     ]
-  }, [onClose, onToggleTheme, theme])
+  }, [onClose, onToggleTheme, pathname, router, theme])
 
   const visible = items.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()))
-
-  useEffect(() => {
-    if (!open) {
-      setQuery('')
-      setActive(0)
-    }
-  }, [open])
-
-  useEffect(() => {
-    setActive(0)
-  }, [query])
-
-  if (!open) return null
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-start bg-black/50 px-4 pt-[18vh]" onClick={onClose}>
@@ -81,7 +103,10 @@ export function CommandPalette({
         <input
           autoFocus
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value)
+            setActive(0)
+          }}
           onKeyDown={(event) => {
             if (event.key === 'Escape') onClose()
             if (event.key === 'ArrowDown') {

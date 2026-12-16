@@ -1,112 +1,26 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import { ArrowUpRight, Search } from 'lucide-react'
 import { site } from '@/lib/site'
-import { CommandPalette } from '@/components/site/CommandPalette'
 import { GithubHeatmap } from '@/components/site/GithubHeatmap'
-import { PullCord } from '@/components/site/PullCord'
-
-const NAV = [
-  { label: 'home', href: '#top' },
-  { label: 'about', href: '#about' },
-  { label: 'projects', href: '#projects' },
-  { label: 'blog', href: '#blog' },
-  { label: 'tech stack', href: '#skills' },
-  { label: 'experience', href: '#experience' },
-  { label: 'contact', href: '#contact' },
-]
+import { SiteShell, useSiteShell } from '@/components/site/SiteShell'
 
 const SKILL_TABS = ['All', 'Languages', 'Frontend', 'Backend', 'AI & Data', 'Cloud']
 
 export default function SiteFrame() {
-  const [paletteOpen, setPaletteOpen] = useState(false)
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  return (
+    <SiteShell>
+      <HomeContent />
+    </SiteShell>
+  )
+}
+
+function HomeContent() {
+  const { openPalette } = useSiteShell()
   const [skillTab, setSkillTab] = useState('All')
   const [activeTech, setActiveTech] = useState<string | null>(null)
-  const [clock, setClock] = useState('')
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem('theme')
-    const next = stored === 'light' ? 'light' : 'dark'
-    setTheme(next)
-    document.documentElement.classList.toggle('light', next === 'light')
-  }, [])
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setPaletteOpen((open) => !open)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  useEffect(() => {
-    const format = () =>
-      new Intl.DateTimeFormat('en-US', {
-        timeZone: site.timezone,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true,
-      }).format(new Date())
-    setClock(format())
-    const id = window.setInterval(() => setClock(format()), 1000)
-    return () => window.clearInterval(id)
-  }, [])
-
-  useEffect(() => {
-    if (window.matchMedia('(hover: none)').matches) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const dot = document.getElementById('cursor-dot')
-    const ring = document.getElementById('cursor-ring')
-    if (!dot || !ring) return
-
-    let x = -40
-    let y = -40
-    let rx = -40
-    let ry = -40
-    let frame = 0
-    const paint = () => {
-      dot.style.transform = `translate(${x - 2.5}px, ${y - 2.5}px)`
-      ring.style.transform = `translate(${rx - 13}px, ${ry - 13}px)`
-    }
-    const loop = () => {
-      rx += (x - rx) * 0.2
-      ry += (y - ry) * 0.2
-      paint()
-      frame = requestAnimationFrame(loop)
-    }
-    const move = (event: MouseEvent) => {
-      x = event.clientX
-      y = event.clientY
-      dot.style.opacity = '1'
-      ring.style.opacity = '0.28'
-      const target = event.target
-      const hot = target instanceof Element && !!target.closest('a, button, input')
-      ring.style.width = hot ? '36px' : '26px'
-      ring.style.height = hot ? '36px' : '26px'
-    }
-    document.documentElement.classList.add('cursor-on')
-    document.addEventListener('mousemove', move)
-    frame = requestAnimationFrame(loop)
-    return () => {
-      cancelAnimationFrame(frame)
-      document.removeEventListener('mousemove', move)
-      document.documentElement.classList.remove('cursor-on')
-    }
-  }, [])
-
-  function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next)
-    document.documentElement.classList.toggle('light', next === 'light')
-    window.localStorage.setItem('theme', next)
-  }
 
   const skills = useMemo(() => {
     if (skillTab === 'All') return site.skills
@@ -122,31 +36,7 @@ export default function SiteFrame() {
   ]
 
   return (
-    <div className="atmosphere pb-16 font-sans text-[var(--fg)]">
-      <div id="cursor-dot" aria-hidden="true" />
-      <div id="cursor-ring" aria-hidden="true" />
-      <PullCord onToggle={toggleTheme} />
-      <header className="relative z-20">
-        <div className="shell flex items-center justify-end gap-4 px-6 py-5 sm:px-8">
-          <nav aria-label="Primary" className="flex flex-wrap justify-end gap-x-5 gap-y-2 text-[13px] text-[var(--muted)]">
-            {NAV.map((link) => (
-              <a key={link.href} href={link.href} className="nav-link py-1 lowercase hover:text-[var(--fg)]">
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            aria-label="Open search"
-            className="grid size-7 place-items-center text-[var(--muted)] hover:text-[var(--fg)]"
-          >
-            <Search className="size-3.5" />
-          </button>
-        </div>
-      </header>
-
-      <main id="top" className="relative z-10">
+    <main id="top" className="relative z-10">
         <section className="shell px-6 pb-16 pt-16 sm:px-8 sm:pb-24 sm:pt-24">
           <div className="flex flex-col-reverse items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -157,7 +47,7 @@ export default function SiteFrame() {
               <div className="mt-6 flex flex-wrap items-center gap-5">
                 <button
                   type="button"
-                  onClick={() => setPaletteOpen(true)}
+                  onClick={openPalette}
                   className="inline-flex items-center gap-2 font-mono text-xs text-[var(--muted)] hover:text-[var(--fg)]"
                 >
                   <Search size={14} />
@@ -275,36 +165,6 @@ export default function SiteFrame() {
           </div>
         </section>
 
-        <section id="blog">
-          <SectionTitle href="#blog">Blog</SectionTitle>
-          <div className="shell px-6 py-6 sm:px-8">
-            {site.posts.length > 0 && (
-              <ul className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-                {site.posts.map((post) => (
-                  <li key={post.title}>
-                    <a
-                      href={post.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="grid gap-2 py-6 hover:text-[var(--fg)] sm:grid-cols-[88px_1fr_auto] sm:items-baseline"
-                    >
-                      <p className="font-mono text-xs text-[var(--soft)]">{post.date}</p>
-                      <div>
-                        <h3 className="font-serif text-2xl">{post.title}</h3>
-                        {post.blurb && <p className="project-copy mt-3 max-w-xl text-base leading-7">{post.blurb}</p>}
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--muted)]">
-                        Read
-                        <ArrowUpRight className="size-3.5" />
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-
         <section id="skills">
           <SectionTitle href="#skills" aside="( select tab to filter )">Tech Stack</SectionTitle>
           <div className="shell px-6 py-6 sm:px-8">
@@ -398,25 +258,7 @@ export default function SiteFrame() {
             </div>
           </div>
         </section>
-      </main>
-
-      <footer className="relative z-10 mt-14 border-t border-[var(--line)]">
-        <div className="shell flex items-center justify-between gap-4 px-6 py-4 sm:px-8">
-          <p className="font-mono text-[11px] tracking-wide text-[var(--muted)]">© {new Date().getFullYear()} {site.name}</p>
-          <button type="button" onClick={toggleTheme} className="font-mono text-[11px] text-[var(--soft)] hover:text-[var(--fg)]">
-            {theme === 'dark' ? 'Light' : 'Dark'}
-          </button>
-          <time className="font-mono text-[11px] tabular-nums text-[var(--muted)]">{clock || 'IST'}</time>
-        </div>
-      </footer>
-
-      <CommandPalette
-        open={paletteOpen}
-        theme={theme}
-        onClose={() => setPaletteOpen(false)}
-        onToggleTheme={toggleTheme}
-      />
-    </div>
+    </main>
   )
 }
 
