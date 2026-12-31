@@ -33,6 +33,7 @@ function HomeContent() {
     { label: 'Mail', href: site.socials.email },
     { label: 'Phone', href: site.phoneHref },
     { label: 'Resume', href: site.resume },
+    { label: 'Buy Me a Coffee', href: site.socials.buymeacoffee },
   ]
 
   return (
@@ -240,7 +241,7 @@ function HomeContent() {
         <section id="contact">
           <SectionTitle href="#contact">Contact</SectionTitle>
           <div className="shell">
-            <div className="grid grid-cols-2 border-b border-[var(--line)] sm:grid-cols-5 sm:border-b-0">
+            <div className="grid grid-cols-2 border-b border-[var(--line)] sm:grid-cols-6 sm:border-b-0">
               {contacts.map((item, index) => (
                 <a
                   key={item.label}
