@@ -216,18 +216,18 @@ function HomeContent() {
               {site.recognition.map((item) => {
                 const inner = (
                   <>
-                    <span className="font-serif text-xl">{item.label}</span>
-                    <span className="project-copy text-sm">{item.detail}</span>
+                    <span className="shrink-0 font-serif text-xl">{item.label}</span>
+                    <span className="project-copy text-sm sm:text-right">{item.detail}</span>
                   </>
                 )
                 return (
                   <li key={item.label}>
                     {item.href ? (
-                      <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex flex-col gap-1 py-4 hover:text-[var(--fg)] sm:flex-row sm:items-baseline sm:justify-between">
+                      <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex flex-col gap-1 py-4 hover:text-[var(--fg)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
                         {inner}
                       </a>
                     ) : (
-                      <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between">{inner}</div>
+                      <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">{inner}</div>
                     )}
                   </li>
                 )
