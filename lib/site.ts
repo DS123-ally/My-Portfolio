@@ -45,6 +45,7 @@ export const site = {
       blurb: 'A breadth-first web crawler in Go with a fixed worker pool and per-site rate limits that respects robots.txt and crawl delays, streaming results to JSON, JSON Lines, or CSV.',
       stack: ['Go', 'Concurrency', 'CLI'],
       year: '2026',
+      image: '/projects/gocrawl.jpg',
       links: { source: 'https://github.com/DS123-ally' },
     },
     {
