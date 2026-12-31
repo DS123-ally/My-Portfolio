@@ -78,6 +78,7 @@ function CommandPaletteDialog({
       { label: 'LinkedIn', hint: 'Open', run: () => { window.open(site.socials.linkedin, '_blank', 'noopener'); onClose() } },
       { label: 'Email', hint: 'Open', run: () => { window.location.href = site.socials.email; onClose() } },
       { label: 'Resume', hint: 'Open', run: () => { window.open(site.resume, '_blank', 'noopener'); onClose() } },
+      { label: 'Buy Me a Coffee', hint: 'Open', run: () => { window.open(site.socials.buymeacoffee, '_blank', 'noopener'); onClose() } },
       {
         label: theme === 'dark' ? 'Switch to light' : 'Switch to dark',
         hint: 'Theme',
